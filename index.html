@@ -176,6 +176,38 @@ select{border:3px solid var(--ink);border-radius:14px;background:var(--paper);pa
 .rank .nm button{all:unset;cursor:pointer;font-weight:700}
 .rank .nm button:hover{text-decoration:underline}
 @media (max-width:420px){.mlist{grid-template-columns:1fr}}
+
+/* 好きなキャラランキング */
+.cicon{display:inline-block;flex:none;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background-color:var(--milk);
+  background-repeat:no-repeat;overflow:hidden;display:grid;place-items:center;font-family:var(--display);font-size:22px;color:var(--ink)}
+button.cicon{cursor:pointer;padding:0}
+.crank{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.crank li{display:grid;grid-template-columns:2.2em auto 1fr auto;gap:4px 12px;align-items:center;border:3px solid var(--ink);border-radius:18px;padding:10px 12px;background:var(--paper)}
+.crank li.top1{box-shadow:4px 4px 0 var(--lemon)}
+.crank li.top2{box-shadow:4px 4px 0 var(--sky)}
+.crank li.top3{box-shadow:4px 4px 0 var(--pink)}
+.crank .no{font-family:var(--display);font-size:20px;text-align:center}
+.crank .cmid{min-width:0;display:grid;gap:4px}
+.crank .cname{font-weight:700;font-size:16px;overflow-wrap:anywhere;max-width:none}
+.crank .cbar{height:10px;border:2px solid var(--ink);border-radius:999px;background:var(--field);overflow:hidden}
+.crank .cbar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--lemon) 0 8px,var(--paper) 8px 16px)}
+.crank .csub{font-size:12.5px;color:var(--ink-soft);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.vbtn{border:3px solid var(--ink);border-radius:999px;background:var(--paper);padding:6px 12px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--ink);white-space:nowrap;color:var(--ink)}
+.vbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.vbtn[aria-pressed="true"]{background:var(--lemon)}
+.vbtn svg{width:16px;height:16px;vertical-align:-3px;fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.vbtn[aria-pressed="true"] svg{fill:var(--heart)}
+@media (max-width:420px){.crank li{grid-template-columns:1.4em auto 1fr auto;gap:4px 8px;padding:8px 10px}.crank .cicon{width:46px;height:46px;font-size:18px}.crank .vbtn{padding:5px 9px;font-size:13px}.crank .no{font-size:17px}}
+.iconbtn{font-size:13px}
+#iconDlg{max-width:min(94vw,380px)}
+#iconDlg label{font-weight:700;font-size:14px;display:block;margin:8px 0 4px}
+#iconDlg select{width:100%}
+.icstage{display:grid;place-items:center;margin:10px 0 4px}
+.icview{width:220px;height:220px;border-radius:50%;border:3px solid var(--ink);background-repeat:no-repeat;background-color:var(--milk);
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.icview:active{cursor:grabbing}
+.icimgs{display:flex;gap:6px;flex-wrap:wrap}
+#icZoom{width:100%}
 @media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
 .hbar{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
 .heart{border:3px solid var(--ink);border-radius:999px;background:var(--paper);padding:6px 18px;font-weight:700;cursor:pointer;
@@ -305,6 +337,7 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
     <button class="tab" data-go="likes">すきな話</button>
     <button class="tab" data-go="tags">タグ</button>
     <button class="tab" data-go="members">メンバー</button>
+    <button class="tab" data-go="chars">キャラ</button>
     <button class="tab" data-go="shin">侵食度</button>
     <button class="tab" data-go="add">せってい</button>
   </nav>
@@ -425,6 +458,25 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
     </div>
   </main>
 
+  <!-- 好きなキャラ -->
+  <main id="v-chars" hidden>
+    <div class="card">
+      <h2>好きなキャラランキング</h2>
+      <p id="chNote">好きなキャラに投票してね。何人に投票してもいいけど、1キャラには1票までだよ。もう一度おすと取り消せるよ。</p>
+      <p class="msg" id="chMine" style="margin-top:0"></p>
+      <ol class="crank" id="chRank"></ol>
+    </div>
+    <div class="card" id="chAddCard">
+      <h2>キャラをついか</h2>
+      <form id="chForm" class="row">
+        <input type="text" id="chName" maxlength="20" placeholder="キャラの名前" aria-label="ついかするキャラの名前" autocomplete="off">
+        <button class="btn lemon" type="submit">ついかする</button>
+      </form>
+      <p class="msg" id="chMsg" role="status"></p>
+      <p class="note">キャラの絵は、よむ画面で話の下の「アイコンにする」をおして、マンガの画像を丸く切りぬいて作れるよ。画像はそのたびにXから読みこむので、ファイルとしては保存しないよ。</p>
+    </div>
+  </main>
+
   <!-- 侵食度 -->
   <main id="v-shin" hidden>
     <div class="card">
@@ -539,6 +591,21 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
   </form>
 </dialog>
 <datalist id="tagSuggest"></datalist>
+<dialog id="iconDlg">
+  <h2>キャラのアイコンにする</h2>
+  <label for="icChar">どのキャラ？</label>
+  <select id="icChar"></select>
+  <div id="icImgsWrap" hidden><label>どの画像？</label><div class="icimgs" id="icImgs"></div></div>
+  <div class="icstage"><div class="icview" id="icView" role="img" aria-label="アイコンの見え方"></div></div>
+  <label for="icZoom">ズーム</label>
+  <input type="range" id="icZoom" min="1" max="8" step="0.05" value="2">
+  <p class="note">画像をドラッグして、キャラが丸のまんなかに来るようにしてね。</p>
+  <div class="row">
+    <button class="btn lemon" id="icSave" type="button">このアイコンにする</button>
+    <button class="btn plain" id="icCancel" type="button">やめる</button>
+  </div>
+  <p class="msg" id="icMsg" role="status"></p>
+</dialog>
 <dialog id="whoDlg">
   <h2 id="whoTitle"></h2>
   <ul class="who" id="whoList"></ul>
@@ -807,7 +874,7 @@ if(!/^[A-Za-z0-9-]{8,40}$/.test(U.uid))
   U.uid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
 const saveU=()=>{try{localStorage.setItem(KEY+'-user',JSON.stringify(U))}catch(e){}};
 saveU();
-let HEARTS={},MINE=new Set(),COMMENTS={},PROG=[],TAGS={},MEMBERS=null,TAG_OK=false;
+let HEARTS={},MINE=new Set(),COMMENTS={},PROG=[],TAGS={},MEMBERS=null,TAG_OK=false,CHARS=[],CHAR_OK=false;
 let ADMIN_PW='';try{ADMIN_PW=sessionStorage.getItem(KEY+'-admin')||''}catch(e){}
 let CMT_OPEN=false;try{CMT_OPEN=localStorage.getItem(KEY+'-cmtopen')==='1'}catch(e){}
 if(!API_URL){try{MINE=new Set(JSON.parse(localStorage.getItem(KEY+'-hearts')||'[]'))}catch(e){}}
@@ -834,6 +901,8 @@ function applyServer(r){
   TAG_OK='tags' in r;
   if(r.tags)TAGS=r.tags;
   MEMBERS=Array.isArray(r.members)?r.members:null;
+  CHAR_OK=Array.isArray(r.chars);
+  if(CHAR_OK)CHARS=keepPendingVotes(r.chars);
   fillTagSuggest();
   paintAll();
   if(!$('v-shin').hidden)renderShin();
@@ -846,7 +915,7 @@ function heartBar(id){
   d.innerHTML=`<div class="hbar"><button class="heart" type="button">${HEART_SVG}<span class="n"></span></button>`+
     `<button class="cbtn" type="button" aria-expanded="false"${API_URL?'':' hidden'}>${CMT_SVG}<span class="cn"></span></button>`+
     `<button class="linkbtn who-btn" type="button">だれがすき？</button></div>`+
-    `<div class="tagrow" hidden><span class="tags"></span><button class="linkbtn tadd" type="button" aria-expanded="false">＋タグ</button></div>`+
+    `<div class="tagrow" hidden><span class="tags"></span><button class="linkbtn tadd" type="button" aria-expanded="false">＋タグ</button><button class="linkbtn iconbtn" type="button" hidden>アイコンにする</button></div>`+
     `<form class="tform" hidden><input type="text" class="tinput" id="tin-${id}" list="tagSuggest" maxlength="20" placeholder="タグ（20文字まで）" aria-label="この話につけるタグ" autocomplete="off">`+
     `<button class="btn mint" type="submit">つける</button></form><p class="note tmsg" role="status"></p>`+
     `<div class="cmts" hidden><ul class="clist"></ul><p class="cempty">まだコメントはないよ。</p>`+
@@ -895,6 +964,7 @@ function paintAll(){
   if(!$('v-likes').hidden)renderLikes();
   if(!$('v-tags').hidden)renderTags();
   if(!$('v-members').hidden)renderMembers();
+  if(!$('v-chars').hidden)renderChars();
 }
 
 /* ---------- タグ（各話の下） ---------- */
@@ -906,6 +976,7 @@ function paintTags(d,id){
   const row=d.querySelector('.tagrow');
   row.hidden=!(API_URL&&TAG_OK);
   if(row.hidden){d.querySelector('.tform').hidden=true;return;}
+  row.querySelector('.iconbtn').hidden=!(CHAR_OK&&DIRECT_IMAGES&&IMG.has(id));
   const box=row.querySelector('.tags'),armed=box.querySelector('.tagdel.armed'),armedKey=armed&&armed.dataset.tagdel;
   box.innerHTML='';
   const list=(TAGS[id]||[]).slice().sort((a,b)=>(b.n-a.n)||a.tag.localeCompare(b.tag,'ja'));
@@ -1116,6 +1187,8 @@ document.addEventListener('click',e=>{
   if(tq){TG.sel=[tq.dataset.tagq];TG.q='';saveTG();location.hash==='#tags'?renderTags():(location.hash='tags');return;}
   const mb=e.target.closest('[data-member]');
   if(mb){openMember(mb.dataset.member);return;}
+  const ib=e.target.closest('.iconbtn');
+  if(ib){openIconPicker(ib.closest('[data-hid]').dataset.hid);return;}
   const b=e.target.closest('.heart');if(!b)return;
   if(longFired){longFired=false;return;}
   toggleHeart(b.closest('[data-hid]').dataset.hid,b);
@@ -1563,6 +1636,187 @@ function mergeUpdate(j){
 if(location.protocol.startsWith('http'))
   fetch('chiikawa_update.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(mergeUpdate).catch(()=>{});
 
+/* ---------- 好きなキャラランキング ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+const CH_ERR={'char exists':'そのキャラはもういるよ。','too many chars':'キャラは60人までだよ。','too fast':'つづけて追加するときは、10秒くらいまってね。',
+  'empty char':'キャラの名前を入れてね。','bad password':'管理パスワードがちがうみたい。','no char':'そのキャラは見つからなかったよ。','bad action':'キャラ投票を使うには、GASのコードを新しくしてね。'};
+let pendingVotes=new Map();   // 送信中の投票（サーバーの返事がくるまで画面の見た目をたもつ）
+function keepPendingVotes(list){
+  for(const c of list){
+    if(!pendingVotes.has(c.key))continue;
+    const on=pendingVotes.get(c.key);
+    if(on&&!c.mine){c.mine=true;c.votes=[...c.votes,U.name];}
+    if(!on&&c.mine){c.mine=false;const i=c.votes.indexOf(U.name);if(i>=0)c.votes=c.votes.filter((_,j)=>j!==i);}
+  }
+  return list;
+}
+function iconStyle(icon,el){
+  const pics=icon&&IMG.get(icon.id);
+  if(!pics||!DIRECT_IMAGES)return false;
+  const [key,ext]=(pics[icon.idx]||pics[0]).split('.');
+  el.style.backgroundImage=`url("https://pbs.twimg.com/media/${key}?format=${ext}&name=small")`;
+  el.style.backgroundSize=`${(icon.z*100).toFixed(1)}% auto`;
+  el.style.backgroundPosition=`${icon.x}% ${icon.y}%`;
+  return true;
+}
+function charIcon(c){
+  const has=c.icon&&IMG.has(c.icon.id)&&DIRECT_IMAGES;
+  const el=document.createElement(has?'button':'span');el.className='cicon';
+  if(has){el.type='button';el.dataset.open=c.icon.id;el.setAttribute('aria-label',`${c.name}のアイコン。おすと、この絵の話を読めるよ`);el.title='この絵の話を読む';iconStyle(c.icon,el);}
+  else{el.setAttribute('aria-hidden','true');el.textContent=[...c.name][0]||'?';}
+  return el;
+}
+function sortedChars(){
+  return CHARS.slice().sort((a,b)=>(b.votes.length-a.votes.length)||(a.order-b.order)||a.name.localeCompare(b.name,'ja'));
+}
+function renderChars(){
+  const ok=API_URL&&CHAR_OK;
+  $('chNote').textContent=!API_URL?'キャラ投票は、みんなと共有する設定（config.js）をオンにすると使えるよ。'
+    :!CHAR_OK?'キャラ投票を使うには、GASのコードを新しいものに入れかえてね。'
+    :'好きなキャラに投票してね。何人に投票してもいいけど、1キャラには1票までだよ。もう一度おすと取り消せるよ。';
+  $('chAddCard').hidden=!ok;
+  const list=ok?sortedChars():[];
+  const mine=list.filter(c=>c.mine).length;
+  $('chMine').textContent=ok?(mine?`いま ${mine}キャラに投票してるよ。`:'まだ投票してないよ。'):'';
+  const max=Math.max(1,...list.map(c=>c.votes.length));
+  const ol=$('chRank'),armed=ol.querySelector('.cdelc.armed'),armedKey=armed&&armed.dataset.delchar;
+  ol.innerHTML='';
+  let rank=0,prev=-1;
+  list.forEach((c,i)=>{
+    const n=c.votes.length;if(n!==prev){rank=i+1;prev=n;}
+    const li=document.createElement('li');if(n>0&&rank<=3)li.className='top'+rank;
+    const no=document.createElement('span');no.className='no';no.textContent=rank;
+    const mid=document.createElement('div');mid.className='cmid';
+    const nm=document.createElement('span');nm.className='cname';nm.textContent=c.name;
+    const bar=document.createElement('span');bar.className='cbar';bar.innerHTML=`<i style="width:${(n/max*100).toFixed(1)}%"></i>`;
+    const sub=document.createElement('span');sub.className='csub';
+    const cnt=document.createElement('span');cnt.textContent=`${n}票`;sub.append(cnt);
+    if(n){const w=document.createElement('button');w.type='button';w.className='linkbtn';w.dataset.voters=c.key;w.textContent='だれ？';sub.append(w);}
+    if(ADMIN_PW){const x=document.createElement('button');x.type='button';x.className='linkbtn cdelc';x.dataset.delchar=c.key;
+      x.textContent=c.key===armedKey?'ほんとにけす？':'けす';if(c.key===armedKey)x.classList.add('armed');sub.append(x);}
+    mid.append(nm,bar,sub);
+    const v=document.createElement('button');v.type='button';v.className='vbtn';v.dataset.vote=c.key;
+    v.setAttribute('aria-pressed',c.mine);v.setAttribute('aria-label',`${c.name}に${c.mine?'投票ずみ（おすと取り消し）':'投票する'}`);
+    v.innerHTML=STAR+(c.mine?' 投票ずみ':' 投票する');
+    li.append(no,charIcon(c),mid,v);ol.append(li);
+  });
+  fillIconChars();
+}
+function vote(key){
+  if(!U.name){askName(()=>vote(key));return;}
+  const c=CHARS.find(x=>x.key===key);if(!c)return;
+  const on=!c.mine;
+  pendingVotes.set(key,on);
+  c.mine=on;
+  if(on)c.votes=[...c.votes,U.name];else{const i=c.votes.indexOf(U.name);c.votes=c.votes.filter((_,j)=>j!==i);}
+  renderChars();
+  api({action:'vote',key,on,uid:U.uid,name:U.name}).then(r=>{
+    pendingVotes.delete(key);
+    if(r&&r.ok)applyServer(r);else{$('chMine').textContent=CH_ERR[r&&r.error]||'投票できなかったよ。';loadHearts();}
+  }).catch(()=>{pendingVotes.delete(key);$('chMine').textContent='通信できなかったよ。';loadHearts();});
+}
+function showVoters(key){
+  const c=CHARS.find(x=>x.key===key);if(!c)return;
+  const ul=$('whoList');ul.innerHTML='';
+  $('whoTitle').textContent=`${c.name} に投票した人`;
+  c.votes.forEach(n=>{
+    const li=document.createElement('li'),m=memberByName(n);
+    if(m){const b=document.createElement('button');b.type='button';b.dataset.member=m.pid;b.textContent=n;
+      b.addEventListener('click',()=>$('whoDlg').close());li.append(b);}else li.textContent=n;
+    ul.append(li);
+  });
+  $('whoNote').textContent=`${c.votes.length}人`;
+  if(!$('whoDlg').open)$('whoDlg').showModal();
+}
+let delcArmT=0;
+function deleteChar(btn){
+  if(!btn.classList.contains('armed')){btn.classList.add('armed');btn.textContent='ほんとにけす？';
+    clearTimeout(delcArmT);delcArmT=setTimeout(()=>{btn.classList.remove('armed');btn.textContent='けす';},4000);return;}
+  clearTimeout(delcArmT);btn.disabled=true;
+  api({action:'delchar',key:btn.dataset.delchar,uid:U.uid,admin:ADMIN_PW}).then(r=>{
+    if(r&&r.ok){applyServer(r);$('chMsg').textContent='キャラを消したよ。';}else{$('chMine').textContent=CH_ERR[r&&r.error]||'消せなかったよ。';renderChars();}
+  }).catch(()=>{$('chMine').textContent='通信できなかったよ。';renderChars();});
+}
+$('v-chars').addEventListener('click',e=>{
+  const v=e.target.closest('[data-vote]'),w=e.target.closest('[data-voters]'),d=e.target.closest('[data-delchar]'),op=e.target.closest('[data-open]');
+  if(v)vote(v.dataset.vote);
+  else if(w)showVoters(w.dataset.voters);
+  else if(d)deleteChar(d);
+  else if(op)openEpisode(op.dataset.open);
+});
+$('chForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=cleanTag($('chName').value);
+  if(!name){$('chMsg').textContent=CH_ERR['empty char'];return;}
+  if(!U.name){askName();return;}
+  if(CHARS.some(c=>tagKey(c.name)===tagKey(name))){$('chMsg').textContent=CH_ERR['char exists'];return;}
+  $('chMsg').textContent='ついかしています…';
+  api({action:'addchar',char:name,uid:U.uid,name:U.name}).then(r=>{
+    if(r&&r.ok){applyServer(r);$('chName').value='';$('chMsg').textContent=`「${name}」をついかしたよ。`;}
+    else $('chMsg').textContent=CH_ERR[r&&r.error]||'ついかできなかったよ。';
+  }).catch(()=>{$('chMsg').textContent='通信できなかったよ。';});
+});
+
+/* ---------- マンガの画像からキャラのアイコンを切りぬく ---------- */
+const IC={id:null,idx:0,x:50,y:50,z:2,w:1,h:1.4};
+function fillIconChars(){
+  const sel=$('icChar'),cur=sel.value;sel.innerHTML='';
+  sortedChars().forEach(c=>{const o=document.createElement('option');o.value=c.key;o.textContent=c.name+(c.icon?'（アイコンあり）':'');sel.append(o);});
+  if(cur&&CHARS.some(c=>c.key===cur))sel.value=cur;
+}
+function paintIcon(){
+  const v=$('icView');
+  iconStyle({id:IC.id,idx:IC.idx,x:IC.x,y:IC.y,z:IC.z},v);
+  $('icZoom').value=IC.z;
+}
+function loadIconImage(){
+  const pics=IMG.get(IC.id),[key,ext]=(pics[IC.idx]||pics[0]).split('.');
+  const im=new Image();im.referrerPolicy='no-referrer';
+  im.onload=()=>{IC.w=im.naturalWidth||1;IC.h=im.naturalHeight||1.4;};
+  im.src=`https://pbs.twimg.com/media/${key}?format=${ext}&name=small`;
+  paintIcon();
+}
+function openIconPicker(id){
+  if(!U.name){askName(()=>openIconPicker(id));return;}
+  const pics=IMG.get(id);if(!pics)return;
+  Object.assign(IC,{id,idx:0,x:50,y:30,z:2.5});
+  fillIconChars();
+  const wrap=$('icImgsWrap'),box=$('icImgs');box.innerHTML='';wrap.hidden=pics.length<2;
+  pics.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.icidx=i;b.textContent=`${i+1}まいめ`;
+    b.setAttribute('aria-pressed',i===0);box.append(b);});
+  $('icMsg').textContent='';
+  loadIconImage();
+  if(!$('iconDlg').open)$('iconDlg').showModal();
+}
+$('icImgs').addEventListener('click',e=>{const b=e.target.closest('[data-icidx]');if(!b)return;
+  IC.idx=+b.dataset.icidx;document.querySelectorAll('#icImgs [data-icidx]').forEach(x=>x.setAttribute('aria-pressed',x===b));loadIconImage();});
+$('icZoom').addEventListener('input',()=>{IC.z=+$('icZoom').value;paintIcon();});
+(()=>{ // ドラッグで位置をずらす
+  const v=$('icView');let sx=0,sy=0,ox=50,oy=50,drag=false;
+  v.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=IC.x;oy=IC.y;try{v.setPointerCapture(e.pointerId)}catch(_){}});
+  v.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const box=v.clientWidth||220,W=box*IC.z,H=W*(IC.h/IC.w);
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(W>box)IC.x=Math.min(100,Math.max(0,ox+dx/(box-W)*100));
+    if(H>box)IC.y=Math.min(100,Math.max(0,oy+dy/(box-H)*100));
+    paintIcon();
+  });
+  ['pointerup','pointercancel'].forEach(t=>v.addEventListener(t,()=>{drag=false;}));
+  v.addEventListener('wheel',e=>{e.preventDefault();IC.z=Math.min(8,Math.max(1,IC.z*(e.deltaY<0?1.08:1/1.08)));paintIcon();},{passive:false});
+})();
+$('icCancel').onclick=()=>$('iconDlg').close();
+$('icSave').onclick=()=>{
+  const key=$('icChar').value,c=CHARS.find(x=>x.key===key);
+  if(!c){$('icMsg').textContent='キャラをえらんでね。';return;}
+  $('icMsg').textContent='保存しています…';$('icSave').disabled=true;
+  api({action:'seticon',key,id:IC.id,idx:IC.idx,x:+IC.x.toFixed(1),y:+IC.y.toFixed(1),z:+IC.z.toFixed(2),uid:U.uid,name:U.name}).then(r=>{
+    $('icSave').disabled=false;
+    if(r&&r.ok){applyServer(r);$('icMsg').textContent=`${c.name}のアイコンにしたよ！`;setTimeout(()=>{if($('iconDlg').open)$('iconDlg').close();},900);}
+    else $('icMsg').textContent=CH_ERR[r&&r.error]||'保存できなかったよ。';
+  }).catch(()=>{$('icSave').disabled=false;$('icMsg').textContent='通信できなかったよ。';});
+};
+
 /* ---------- ルーティング ---------- */
 function renderSub(){
   $('sub').textContent=S.ids.length
@@ -1571,8 +1825,8 @@ function renderSub(){
 }
 function route(){
   let v=location.hash.slice(1);
-  if(!['read','months','likes','tags','members','shin','add'].includes(v))v=S.ids.length?'read':'add';
-  ['read','months','likes','tags','members','shin','add'].forEach(k=>$('v-'+k).hidden=k!==v);
+  if(!['read','months','likes','tags','members','chars','shin','add'].includes(v))v=S.ids.length?'read':'add';
+  ['read','months','likes','tags','members','chars','shin','add'].forEach(k=>$('v-'+k).hidden=k!==v);
   document.querySelectorAll('.tab').forEach(t=>t.dataset.go===v?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   $('pager').hidden=true;
   if(v==='read')renderRead();
@@ -1580,6 +1834,7 @@ function route(){
   if(v==='likes'){renderLikes();loadHearts();}
   if(v==='tags'){renderTags();loadHearts();}
   if(v==='members'){renderMembers();loadHearts();}
+  if(v==='chars'){renderChars();loadHearts();}
   if(v==='shin'){renderShin();loadHearts();pushProgress();}
   if(v!=='read')clearTimeout(armT);
   if(v==='add'){$('handle').value=S.handle;}
