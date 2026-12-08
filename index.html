@@ -51,6 +51,10 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
+/* ダブルタップで拡大しないようにする（ピンチでの拡大はそのまま使える） */
+html{touch-action:manipulation}
+button,.btn,a,.tab,.pager{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pager .btn{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{
   font-family:var(--body);font-weight:500;color:var(--ink);line-height:1.7;
   background-color:var(--milk);
