@@ -28,6 +28,7 @@
   --dot2:rgba(174,224,248,.42);
   --fade:rgba(255,248,236,0);
   --shade:rgba(91,69,52,.4);
+  --online:#2fb763;
   --display:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   --body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
   color-scheme:light;
@@ -37,7 +38,7 @@
   --milk:#251f2b;--paper:#352c3b;--ink:#f6eadf;--ink-soft:#b9a9a0;
   --pink:#a84f6c;--sky:#36607a;--lemon:#7d6a2c;--mint:#3b6a52;
   --heart:#ff7aa2;--heart-bg:#5b2c40;--field:#2b2431;--stripe:#7d3c55;
-  --dot1:rgba(255,150,180,.14);--dot2:rgba(120,190,230,.14);--fade:rgba(37,31,43,0);--shade:rgba(0,0,0,.55);
+  --dot1:rgba(255,150,180,.14);--dot2:rgba(120,190,230,.14);--fade:rgba(37,31,43,0);--shade:rgba(0,0,0,.55);--online:#4fd884;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
@@ -45,7 +46,7 @@
   --milk:#251f2b;--paper:#352c3b;--ink:#f6eadf;--ink-soft:#b9a9a0;
   --pink:#a84f6c;--sky:#36607a;--lemon:#7d6a2c;--mint:#3b6a52;
   --heart:#ff7aa2;--heart-bg:#5b2c40;--field:#2b2431;--stripe:#7d3c55;
-  --dot1:rgba(255,150,180,.14);--dot2:rgba(120,190,230,.14);--fade:rgba(37,31,43,0);--shade:rgba(0,0,0,.55);
+  --dot1:rgba(255,150,180,.14);--dot2:rgba(120,190,230,.14);--fade:rgba(37,31,43,0);--shade:rgba(0,0,0,.55);--online:#4fd884;
   color-scheme:dark;
   }
 }
@@ -180,6 +181,25 @@ select{border:3px solid var(--ink);border-radius:14px;background:var(--paper);pa
 .rank .nm button{all:unset;cursor:pointer;font-weight:700}
 .rank .nm button:hover{text-decoration:underline}
 @media (max-width:420px){.mlist{grid-template-columns:1fr}}
+
+/* いま読んでる人・みんなのしおり */
+.live{display:inline-flex;gap:7px;align-items:center;margin-top:8px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);
+  padding:2px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--online);border:2px solid var(--ink);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.here{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:10px 0 0;font-size:13px;font-weight:700}
+.here[hidden]{display:none}
+.here span{display:inline-flex;gap:6px;align-items:center;border:2px dashed var(--ink-soft);border-radius:999px;padding:1px 10px;overflow-wrap:anywhere}
+.here .hmark::before{content:"";width:9px;height:12px;background:var(--pink);border:2px solid var(--ink);border-bottom:0;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);flex:none}
+.mstat .dot{width:8px;height:8px;margin-right:3px;vertical-align:0}
+.mmark{grid-column:2;font-size:12.5px;font-weight:700}
+.mmark button{all:unset;cursor:pointer;text-decoration:underline}
+.livelist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.livelist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}
+.livelist li b button{all:unset;cursor:pointer;text-decoration:underline;font-weight:700}
+.livelist .where{font-size:13px}
+.livelist .where button{all:unset;cursor:pointer;text-decoration:underline}
 
 /* 好きなキャラランキング */
 .cicon{display:inline-block;flex:none;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background-color:var(--milk);
@@ -332,6 +352,7 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
   <header>
     <h1 class="logo" aria-label="ちいかわ一気読み"><span>ち</span><span>い</span><span>か</span><span>わ</span><span>一</span><span>気</span><span>読</span><span>み</span></h1>
     <p class="sub" id="sub"></p>
+    <button class="live" id="liveBtn" type="button" hidden aria-haspopup="dialog"></button>
     <button class="themebtn" id="themeBtn" type="button" aria-label="あかるさを切りかえる"></button>
   </header>
 
@@ -610,6 +631,12 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
   </div>
   <p class="msg" id="icMsg" role="status"></p>
 </dialog>
+<dialog id="liveDlg">
+  <h2>いま読んでる人</h2>
+  <ul class="livelist" id="liveList"></ul>
+  <p class="note" id="liveNote">30秒ごとに入れかわるよ。1分くらい連絡がない人は外れるよ。</p>
+  <form method="dialog"><button class="btn plain">とじる</button></form>
+</dialog>
 <dialog id="whoDlg">
   <h2 id="whoTitle"></h2>
   <ul class="who" id="whoList"></ul>
@@ -734,6 +761,7 @@ function renderRead(){
   $('count').textContent=`${S.pos+1} / ${n} 話`;
   $('bar').style.width=((S.pos+1)/n*100)+'%';
   $('rdpill').hidden=!READ.has(id);
+  if(typeof beatAfterMove==='function'){beatAfterMove();scheduleMark();}
   const mi=monthIndex(),cur=ymOf(id),sel=$('monthSel');
   sel.innerHTML=[...mi].map(([k,[,c]])=>{const[y,m]=k.split('-');return `<option value="${k}"${k===cur?' selected':''}>${y}年${+m}月（${c}話）</option>`}).join('');
   $('modeBtn').textContent=S.mode==='one'?'この月をまとめて表示':'1話ずつ表示';
@@ -878,7 +906,7 @@ if(!/^[A-Za-z0-9-]{8,40}$/.test(U.uid))
   U.uid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
 const saveU=()=>{try{localStorage.setItem(KEY+'-user',JSON.stringify(U))}catch(e){}};
 saveU();
-let HEARTS={},MINE=new Set(),COMMENTS={},PROG=[],TAGS={},MEMBERS=null,TAG_OK=false,CHARS=[],CHAR_OK=false;
+let HEARTS={},MINE=new Set(),COMMENTS={},PROG=[],TAGS={},MEMBERS=null,TAG_OK=false,CHARS=[],CHAR_OK=false,PRES=[],PRES_OK=false;
 let ADMIN_PW='';try{ADMIN_PW=sessionStorage.getItem(KEY+'-admin')||''}catch(e){}
 let CMT_OPEN=false;try{CMT_OPEN=localStorage.getItem(KEY+'-cmtopen')==='1'}catch(e){}
 if(!API_URL){try{MINE=new Set(JSON.parse(localStorage.getItem(KEY+'-hearts')||'[]'))}catch(e){}}
@@ -906,6 +934,7 @@ function applyServer(r){
   if(r.tags)TAGS=r.tags;
   MEMBERS=Array.isArray(r.members)?r.members:null;
   CHAR_OK=Array.isArray(r.chars);
+  if(Array.isArray(r.presence)){const first=!PRES_OK;PRES_OK=true;PRES=r.presence;if(first)startBeat();}
   if(CHAR_OK)CHARS=keepPendingVotes(r.chars);
   fillTagSuggest();
   paintAll();
@@ -919,6 +948,7 @@ function heartBar(id){
   d.innerHTML=`<div class="hbar"><button class="heart" type="button">${HEART_SVG}<span class="n"></span></button>`+
     `<button class="cbtn" type="button" aria-expanded="false"${API_URL?'':' hidden'}>${CMT_SVG}<span class="cn"></span></button>`+
     `<button class="linkbtn who-btn" type="button">だれがすき？</button></div>`+
+    `<p class="here" hidden></p>`+
     `<div class="tagrow" hidden><span class="tags"></span><button class="linkbtn tadd" type="button" aria-expanded="false">＋タグ</button><button class="linkbtn iconbtn" type="button" hidden>アイコンにする</button></div>`+
     `<form class="tform" hidden><input type="text" class="tinput" id="tin-${id}" list="tagSuggest" maxlength="20" placeholder="タグ（20文字まで）" aria-label="この話につけるタグ" autocomplete="off">`+
     `<button class="btn mint" type="submit">つける</button></form><p class="note tmsg" role="status"></p>`+
@@ -935,6 +965,7 @@ function paintHeart(d){
   b.setAttribute('aria-label',`この話すき！（いま${n}人）長押しで押した人を見る`);
   b.querySelector('.n').textContent=n;
   d.querySelector('.who-btn').hidden=n===0;
+  paintHere(d,id);
   paintTags(d,id);
   if(!API_URL)return;
   const cs=(COMMENTS[id]||[]).slice().sort((a,b)=>a.time-b.time);
@@ -965,10 +996,84 @@ function paintHeart(d){
 }
 function paintAll(){
   document.querySelectorAll('.hwrap').forEach(paintHeart);
+  paintLive();
   if(!$('v-likes').hidden)renderLikes();
   if(!$('v-tags').hidden)renderTags();
   if(!$('v-members').hidden)renderMembers();
   if(!$('v-chars').hidden)renderChars();
+}
+
+/* ---------- いま読んでる人・みんなのしおり ---------- */
+function readersOn(id){return PRES.filter(p=>p.id===id&&!p.me).map(p=>p.name);}
+function marksOn(id){return (MEMBERS||[]).filter(m=>m.mark===id&&!m.me).map(m=>m.name);}
+function paintHere(d,id){
+  const el=d.querySelector('.here');
+  const live=PRES_OK?readersOn(id):[],marks=PRES_OK?marksOn(id):[];
+  el.hidden=!live.length&&!marks.length;el.innerHTML='';
+  if(live.length){const s=document.createElement('span');s.className='hlive';s.innerHTML='<i class="dot" aria-hidden="true"></i>';
+    s.append(`いま読んでる：${live.join('、')}`);el.append(s);}
+  if(marks.length){const s=document.createElement('span');s.className='hmark';s.append(`しおり：${marks.join('、')}`);el.append(s);}
+}
+function paintLive(){
+  const b=$('liveBtn'),n=PRES.length;
+  b.hidden=!(API_URL&&PRES_OK&&n>0);
+  if(b.hidden)return;
+  const others=PRES.filter(p=>!p.me).length;
+  b.innerHTML='<i class="dot" aria-hidden="true"></i>';
+  b.append(others?`いま ${n}人が読んでるよ`:'いま読んでるのは、あなただけ');
+  b.setAttribute('aria-label',`いま${n}人が読んでいるよ。おすと、だれがどこを読んでいるか見られるよ`);
+  if($('liveDlg').open)fillLive();
+}
+function fillLive(){
+  const ul=$('liveList');ul.innerHTML='';
+  PRES.slice().sort((a,b)=>(a.me-b.me)||a.name.localeCompare(b.name,'ja')).forEach(p=>{
+    const li=document.createElement('li');
+    const nm=document.createElement('b'),m=memberByName(p.name);
+    if(m){const x=document.createElement('button');x.type='button';x.dataset.member=m.pid;x.textContent=p.name;nm.append(x);}else nm.textContent=p.name;
+    if(p.me)nm.append('（じぶん）');
+    const w=document.createElement('span');w.className='where';
+    if(p.id&&S.ids.includes(p.id)){const x=document.createElement('button');x.type='button';x.dataset.liveopen=p.id;x.textContent=`${fmt(p.id)}の話`;w.append(x,' を読んでる');}
+    else w.textContent='メニューを見てる';
+    li.append(nm,w);ul.append(li);
+  });
+}
+$('liveBtn').onclick=()=>{fillLive();$('liveDlg').showModal();};
+$('liveDlg').addEventListener('click',e=>{
+  const o=e.target.closest('[data-liveopen]'),m=e.target.closest('[data-member]');
+  if(o){$('liveDlg').close();openEpisode(o.dataset.liveopen);}
+  else if(m)$('liveDlg').close();
+});
+/* 30秒ごとに「いまここを読んでる」を送る */
+let beatT=0,beatSoon=0;
+function currentSpot(){return !$('v-read').hidden&&S.ids.length?S.ids[Math.min(S.pos,S.ids.length-1)]:'';}
+function beat(){
+  if(!API_URL||!U.name||!PRES_OK||document.hidden)return;
+  api({action:'here',id:currentSpot(),uid:U.uid,name:U.name}).then(r=>{
+    if(r&&r.ok&&Array.isArray(r.presence)){PRES=r.presence;paintLive();document.querySelectorAll('.hwrap').forEach(d=>paintHere(d,d.dataset.hid));}
+  }).catch(()=>{});
+}
+function startBeat(){clearInterval(beatT);beatT=setInterval(beat,30000);beat();}
+function beatAfterMove(){clearTimeout(beatSoon);beatSoon=setTimeout(beat,2500);}   // ページを動かしたら少しして知らせる
+document.addEventListener('visibilitychange',()=>{
+  if(!API_URL||!U.name||!PRES_OK)return;
+  if(document.hidden){
+    try{fetch(API_URL,{method:'POST',keepalive:true,body:JSON.stringify({action:'bye',uid:U.uid})})}catch(e){}
+    pushMark(true);
+  }else beat();
+});
+/* しおり（いま読んでいる話）をみんなに知らせる。動かしてから少し落ちついたら送る */
+let markT=0,lastMark='';try{lastMark=localStorage.getItem(KEY+'-markSent')||''}catch(e){}
+function scheduleMark(){if(!API_URL||!PRES_OK)return;clearTimeout(markT);markT=setTimeout(()=>pushMark(false),20000);}
+function pushMark(keepalive){
+  clearTimeout(markT);
+  if(!API_URL||!U.name||!PRES_OK||!S.ids.length)return;
+  const id=S.ids[Math.min(S.pos,S.ids.length-1)];
+  if(id===lastMark)return;
+  lastMark=id;try{localStorage.setItem(KEY+'-markSent',id)}catch(e){}
+  const body=JSON.stringify({action:'mark',id,uid:U.uid,name:U.name});
+  const p=fetch(API_URL,{method:'POST',body,keepalive:!!keepalive});
+  if(!keepalive)p.then(r=>r.json()).then(r=>{if(r&&r.ok)applyServer(r);else lastMark='';}).catch(()=>{lastMark='';});
+  else p.catch(()=>{});
 }
 
 /* ---------- タグ（各話の下） ---------- */
@@ -1276,7 +1381,9 @@ function makeTile(id,opt={}){
 }
 function openEpisode(id){
   const i=S.ids.indexOf(id);if(i<0)return;
-  S.pos=i;S.mode='one';save();location.hash='read';
+  S.pos=i;S.mode='one';save();
+  if(location.hash==='#read'){renderRead();renderSub();alignTop();}   // すでに読む画面にいるときは、その場で切りかえる
+  else location.hash='read';
 }
 const cmpId=(a,b)=>{const x=BigInt(a),y=BigInt(b);return x<y?-1:x>y?1:0};
 function sortIds2(list,how){
@@ -1416,8 +1523,12 @@ function renderMembers(){
     const nm=document.createElement('span');nm.className='mname';nm.textContent=m.name;
     if(m.me){const me=document.createElement('span');me.className='rd';me.textContent='じぶん';nm.append(me);}
     const st=document.createElement('span');st.className='mstat';
-    st.textContent=`♡ ${hearts}話・侵食度 ${pctText(pct)}%`+(m.last?`・${ago(m.last)}`:'');
-    b.append(avatar(m),nm,st);box.append(b);
+    const on=PRES.find(p=>p.pid===m.pid);
+    if(on)st.innerHTML='<i class="dot" aria-hidden="true"></i>';
+    st.append(`${on?'いま読んでる・':''}♡ ${hearts}話・侵食度 ${pctText(pct)}%`+(!on&&m.last?`・${ago(m.last)}`:''));
+    b.append(avatar(m),nm,st);
+    if(m.mark&&S.ids.includes(m.mark)){const mk=document.createElement('span');mk.className='mmark';mk.textContent=`しおり：${fmt(m.mark)}`;b.append(mk);}
+    box.append(b);
   }
 }
 function renderMember(m){
@@ -1427,8 +1538,13 @@ function renderMember(m){
   const h=document.createElement('h2');h.textContent=`${m.name} さんのすきな話`;ttl.append(h);
   const tier=document.createElement('span');tier.className='mstat';tier.textContent=tierOf(pct);ttl.append(tier);
   const nums=document.createElement('div');nums.className='mnums';
-  [[`♡ ${hearts}話`],[`侵食度 ${pctText(pct)}%`],[`コメント ${m.comments||0}`],[`タグ ${m.tags||0}`],m.last?[`さいごに来たのは ${ago(m.last)}`]:null]
+  const on=PRES.find(p=>p.pid===m.pid);
+  [[`♡ ${hearts}話`],[`侵食度 ${pctText(pct)}%`],[`コメント ${m.comments||0}`],[`タグ ${m.tags||0}`],on?null:(m.last?[`さいごに来たのは ${ago(m.last)}`]:null)]
     .filter(Boolean).forEach(([t])=>{const s=document.createElement('span');s.textContent=t;nums.append(s);});
+  if(on){const s=document.createElement('span');s.innerHTML='<i class="dot" aria-hidden="true"></i> ';
+    s.append(on.id&&S.ids.includes(on.id)?`いま ${fmt(on.id)}の話を読んでる`:'いまアプリを開いてる');nums.append(s);}
+  if(m.mark&&S.ids.includes(m.mark)){const s=document.createElement('span');s.className='mmark';
+    const b=document.createElement('button');b.type='button';b.dataset.markopen=m.mark;b.textContent=`しおり：${fmt(m.mark)}の話`;s.append(b);nums.append(s);}
   head.append(avatar(m),ttl,nums);
   document.querySelectorAll('[data-mb-lsort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mbLsort===MB.lsort));
   const known=new Set(S.ids);
@@ -1444,6 +1560,7 @@ $('v-members').addEventListener('click',e=>{
   if(so){MB.sort=so.dataset.mbSort;}
   else if(ls){MB.lsort=ls.dataset.mbLsort;}
   else if(op){openEpisode(op.dataset.open);return;}
+  else if(e.target.closest('[data-markopen]')){openEpisode(e.target.closest('[data-markopen]').dataset.markopen);return;}
   else return;
   saveMB();renderMembers();
 });
@@ -1841,6 +1958,7 @@ function route(){
   if(v==='chars'){renderChars();loadHearts();}
   if(v==='shin'){renderShin();loadHearts();pushProgress();}
   if(v!=='read')clearTimeout(armT);
+  if(PRES_OK)beatAfterMove();
   if(v==='add'){$('handle').value=S.handle;}
   renderSub();
 }
