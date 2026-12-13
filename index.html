@@ -342,6 +342,26 @@ textarea{width:100%;min-height:150px;border:3px solid var(--ink);border-radius:1
 input[type=text],input[type=password]{border:3px solid var(--ink);border-radius:14px;padding:6px 10px;background:var(--field);width:170px}
 .msg{font-weight:700;font-size:14px;min-height:1.7em;margin:8px 0 0}
 ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
+/* 表紙 */
+.logo{cursor:pointer}
+body.on-cover nav,body.on-cover #sub{display:none}
+.cover{text-align:center}
+.cover .lead{font-family:var(--display);font-size:clamp(16px,4.6vw,22px);line-height:1.6;margin:4px 0 12px;text-wrap:balance}
+.cover .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.cover .stat{background:var(--lemon);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.mosaic button{aspect-ratio:1;border:3px solid var(--ink);border-radius:16px;overflow:hidden;padding:0;background:var(--field);cursor:pointer;transition:transform .12s}
+.mosaic button:nth-child(2n){transform:rotate(1.5deg)}.mosaic button:nth-child(3n){transform:rotate(-1.5deg)}
+.mosaic button:active{transform:scale(.96)}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .hello{font-weight:700;margin:0 0 10px}
+.cover .go{display:flex;flex-direction:column;gap:12px;align-items:center;margin:0 0 6px}
+.cover .go .btn{min-width:240px;font-size:17px;padding:12px 18px}
+.cover .namerow{justify-content:center;margin:0 0 12px}
+.cover .namerow input{width:200px;font-size:16px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;text-align:left;margin:4px 0 0;padding:0;list-style:none;font-size:13px}
+.feat li{background:var(--field);border:2px solid var(--ink);border-radius:14px;padding:8px 10px}
+.feat b{display:block;font-size:14px}
 [hidden]{display:none !important}
 @media (max-width:420px){.months{grid-template-columns:repeat(4,1fr)}.year{grid-template-columns:52px 1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
@@ -350,7 +370,7 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
 <body>
 <div class="wrap">
   <header>
-    <h1 class="logo" aria-label="ちいかわ一気読み"><span>ち</span><span>い</span><span>か</span><span>わ</span><span>一</span><span>気</span><span>読</span><span>み</span></h1>
+    <h1 class="logo" aria-label="ちいかわ一気読み（表紙へ）" data-go="top" title="表紙へ"><span>ち</span><span>い</span><span>か</span><span>わ</span><span>一</span><span>気</span><span>読</span><span>み</span></h1>
     <p class="sub" id="sub"></p>
     <button class="live" id="liveBtn" type="button" hidden aria-haspopup="dialog"></button>
     <button class="themebtn" id="themeBtn" type="button" aria-label="あかるさを切りかえる"></button>
@@ -366,6 +386,40 @@ ol{margin:0 0 10px;padding-left:1.4em;font-size:14px}
     <button class="tab" data-go="shin">侵食度</button>
     <button class="tab" data-go="add">せってい</button>
   </nav>
+
+  <!-- 表紙 -->
+  <main id="v-top" hidden>
+    <div class="card cover">
+      <p class="lead">Xで毎日とどく『ちいかわ』を、<br><span style="white-space:nowrap">さいしょの話から</span><span style="white-space:nowrap">順番にイッキ読み。</span></p>
+      <div class="stats"><span class="stat" id="cvCount"></span><span class="stat" id="cvSpan"></span></div>
+      <div class="mosaic" id="cvMosaic" aria-label="いろんな話から"></div>
+      <div id="cvNew">
+        <p class="hello">まずは、おなまえ（ニックネーム）をおしえてね</p>
+        <form class="row namerow" id="cvForm">
+          <input type="text" id="cvName" maxlength="20" autocomplete="off" aria-label="おなまえ" placeholder="ニックネーム">
+        </form>
+        <div class="go"><button class="btn lemon" type="submit" form="cvForm">第1話から読む</button></div>
+        <p class="note">♡やコメントをつけたとき、みんなに見える名前だよ（20文字まで・あとから変えられる）。</p>
+      </div>
+      <div id="cvBack" hidden>
+        <p class="hello" id="cvHello"></p>
+        <div class="go">
+          <button class="btn lemon" type="button" id="cvCont"></button>
+          <button class="btn plain" type="button" id="cvLatest">最新の話を読む</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>できること</h2>
+      <ul class="feat">
+        <li><b>しおり</b>どこまで読んだか自動でおぼえる</li>
+        <li><b>♡とコメント</b>すきな話にハートやひとこと</li>
+        <li><b>タグ・つきでさがす</b>あの話をすぐ見つける</li>
+        <li><b>侵食度</b>どれだけ読んだか、みんなとくらべる</li>
+      </ul>
+      <p class="note" style="margin:12px 0 0">マンガは <a href="https://x.com/ngnchiikawa" target="_blank" rel="noopener">@ngnchiikawa</a> のポストを、そのつどXから読みこんで表示しているよ。</p>
+    </div>
+  </main>
 
   <!-- よむ -->
   <main id="v-read" hidden>
@@ -667,6 +721,12 @@ whenTw.catch(()=>{});
 
 /* ---------- 状態 ---------- */
 const KEY='chiikawa-ikkiyomi-v1';
+/* 公開にあわせて、この端末の名前・しおり・記録をいちどだけリセット（明るさの設定はのこす） */
+const RESET_TAG='2026-12-13';
+try{if(localStorage.getItem('chiikawa-reset')!==RESET_TAG){
+  Object.keys(localStorage).filter(k=>k===KEY||(k.startsWith(KEY+'-')&&k!==KEY+'-theme')).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem('chiikawa-reset',RESET_TAG);
+}}catch(e){}
 const S={ids:[],pos:0,handle:'ngnchiikawa',mode:'one'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!Array.isArray(S.ids))S.ids=[];
@@ -1946,8 +2006,11 @@ function renderSub(){
 }
 function route(){
   let v=location.hash.slice(1);
-  if(!['read','months','likes','tags','members','chars','shin','add'].includes(v))v=S.ids.length?'read':'add';
-  ['read','months','likes','tags','members','chars','shin','add'].forEach(k=>$('v-'+k).hidden=k!==v);
+  if(!['top','read','months','likes','tags','members','chars','shin','add'].includes(v))v='top';
+  ['top','read','months','likes','tags','members','chars','shin','add'].forEach(k=>$('v-'+k).hidden=k!==v);
+  document.body.classList.toggle('on-cover',v==='top');
+  if(v==='top')renderCover();
+  else if(!U.name&&!$('nameDlg').open)askName();
   document.querySelectorAll('.tab').forEach(t=>t.dataset.go===v?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   $('pager').hidden=true;
   if(v==='read')renderRead();
@@ -1964,8 +2027,44 @@ function route(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){location.hash=b.dataset.go;}});
 window.addEventListener('hashchange',route);
+/* ---------- 表紙 ---------- */
+function renderCover(){
+  const base=BASE().slice().sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
+  $('cvCount').textContent=`ぜんぶで ${base.length}話`;
+  if(base.length){const a=dateOf(base[0]),b=dateOf(base[base.length-1]);
+    $('cvSpan').textContent=`${a.getFullYear()}.${a.getMonth()+1}.${a.getDate()} 〜 ${b.getFullYear()}.${b.getMonth()+1}.${b.getDate()}`;}
+  const mz=$('cvMosaic');
+  if(!mz.childElementCount&&DIRECT_IMAGES){
+    const pool=base.filter(id=>(IMG.get(id)||[]).length);
+    for(let i=0;i<6&&pool.length;i++){
+      const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+      const[key,ext]=IMG.get(id)[0].split('.');
+      const bt=document.createElement('button');bt.type='button';bt.dataset.open=id;bt.setAttribute('aria-label',`${fmt(id)} の話を読む`);
+      const im=document.createElement('img');im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';im.alt='';
+      im.src=`https://pbs.twimg.com/media/${key}?format=${ext}&name=small`;im.onerror=()=>bt.remove();
+      bt.append(im);mz.append(bt);
+    }
+  }
+  const back=!!U.name;
+  $('cvNew').hidden=back;$('cvBack').hidden=!back;
+  if(back){
+    const st=readStats();
+    $('cvHello').textContent=`おかえり、${U.name}さん！ 侵食度 ${pctText(st.pct)}%`;
+    const id=S.ids[Math.min(S.pos,S.ids.length-1)];
+    $('cvCont').textContent=st.read?`つづきから読む（${id?fmt(id).replace(/（.）/,''):''}）`:'第1話から読む';
+  }
+}
+function coverGo(pos){if(pos!=null){S.pos=pos;S.mode='one';save();}location.hash='read';}
+$('cvForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=cleanName($('cvName').value);
+  if(!v){$('cvName').focus();return;}
+  setName(v);clampPos();coverGo(null);
+});
+$('cvCont').onclick=()=>coverGo(null);
+$('cvMosaic').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openEpisode(b.dataset.open);});
+$('cvLatest').onclick=()=>{sortIds();coverGo(Math.max(0,S.ids.length-1));};
 sortIds();route();
-if(!U.name)askName();
 setTimeout(()=>pushProgress(),3000);
 </script>
 </body>
