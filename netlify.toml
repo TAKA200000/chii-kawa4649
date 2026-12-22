@@ -1,0 +1,6 @@
+# Netlifyのクレジット節約：次のどちらかのときは、Netlifyを更新しない（スキップ＝クレジットを使わない）
+#  ・自動チェックが新しい話を足しただけのとき（コミットメッセージ「あたらしい話を自動で追加」）
+#  ・add_urls.txt だけを変えたとき
+# 新しい話を公開したいときは、ほかのコミット（空でもOK）をのせると、たまった分がまとめて公開される
+[build]
+  ignore = "git log -1 --pretty=%s | grep -q 'あたらしい話を自動で追加' || [ \"$(git diff-tree --no-commit-id --name-only -r HEAD)\" = 'add_urls.txt' ]"
