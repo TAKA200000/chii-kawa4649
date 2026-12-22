@@ -10,7 +10,7 @@ name: ちいかわ 新しい話チェック
 
 on:
   schedule:
-    - cron: "23 */3 * * *"   # 3時間ごと（UTC。日本時間だと 0:23, 3:23, 6:23 …）
+    - cron: "23 18 */2 * *"   # 2日に1回（UTC 18:23 ＝ 日本時間の朝3:23。月末は日付の都合で続けて動く日もある）
   workflow_dispatch:
   push:
     branches: [main]
